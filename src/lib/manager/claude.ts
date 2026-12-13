@@ -2,7 +2,6 @@ import { spawn } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DATA_DIR } from "../db";
 
 // 내 PC에 로그인된 Claude Code를 헤드리스(`claude -p`)로 불러 매니저 답을 받는다.
 // 비용 안전장치: ANTHROPIC_API_KEY / ANTHROPIC_AUTH_TOKEN 은 자식 프로세스에 넘기지 않는다.
@@ -39,7 +38,8 @@ function safeEnv(): NodeJS.ProcessEnv {
 
 function runOnce(bin: string, args: string[], input: string): Promise<{ code: number | null; out: string; err: string; spawnError?: NodeJS.ErrnoException }> {
   return new Promise((resolve) => {
-    const cwd = path.join(DATA_DIR, "manager-cwd");
+    // 동기화 폴더에 잡다한 파일이 생기지 않게 임시 폴더에서 실행
+    const cwd = path.join(os.tmpdir(), "ikyeonaegi-manager");
     fs.mkdirSync(cwd, { recursive: true });
     let out = "";
     let err = "";

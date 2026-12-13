@@ -161,9 +161,11 @@ export interface Thread {
 export interface DailyLog {
   date: string;
   memo: string;
-  draft: { status: "none" | "ready" | "error"; proposalId?: string; error?: string; at?: string };
+  /** generating: 어느 컴퓨터(by)가 만드는 중. 두 컴퓨터가 동시에 만들지 않게 파일에 남긴다 */
+  draft: { status: "none" | "generating" | "ready" | "error"; proposalId?: string; error?: string; at?: string; by?: string };
   review: {
-    status: "none" | "ready" | "error";
+    status: "none" | "generating" | "ready" | "error";
+    by?: string;
     at?: string;
     error?: string;
     summary?: string;
@@ -232,6 +234,8 @@ export interface DB {
     quickKeys: string[];
     lastQuickAt?: string;
     calls: ManagerCall[];
+    /** 마지막으로 파일을 쓴 컴퓨터 */
+    lastWrite?: { host: string; at: string };
   };
 }
 
@@ -242,4 +246,6 @@ export interface ClientState extends Omit<DB, "events"> {
   now: string; // HH:MM
   busy: string[];
   warnings: string[];
+  dataDir: string;
+  host: string;
 }

@@ -1,4 +1,4 @@
-import { load, logEvent, mutate, uid } from "../db";
+import { HOST, load, logEvent, mutate, uid } from "../db";
 import { iso, quickTriggers, setFeedback, today, todayItem, ensureLog } from "../rules";
 import { addDays } from "../dates";
 import type { DB, DraftSection, Proposal, ProposalOrigin, ProposalType } from "../types";
@@ -87,6 +87,14 @@ function storeProposals(db: DB, raw: Json, origin: ProposalOrigin, extra: Partia
 export function generateDraft() {
   return withBusy("draft", async () => {
     const date = today();
+    // 다른 컴퓨터가 이미 만들고 있으면 넘긴다 (동기화 폴더를 같이 쓸 때)
+    const started = mutate((d) => {
+      const log = ensureLog(d, date);
+      if (log.draft.status === "generating" || log.draft.status === "ready") return false;
+      log.draft = { status: "generating", by: HOST, at: iso() };
+      return true;
+    });
+    if (!started) return;
     const db = load();
     const c = buildContext(db);
     try {
@@ -126,6 +134,13 @@ export function generateDraft() {
 
 export function generateReview(date = today()) {
   return withBusy("review", async () => {
+    const started = mutate((d) => {
+      const log = ensureLog(d, date);
+      if (log.review.status === "generating") return false;
+      log.review = { status: "generating", by: HOST, at: iso() };
+      return true;
+    });
+    if (!started) return;
     const db = load();
     const memo = db.logs[date]?.memo ?? "";
     try {

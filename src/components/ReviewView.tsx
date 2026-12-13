@@ -25,7 +25,7 @@ function DayReview({ date, setDate }: { date: string; setDate: (d: string) => vo
   const doneActs = s.actions.filter((a) => a.done && a.doneAt && localYmd(a.doneAt) === date);
   const planned = s.actions.filter((a) => a.date === date);
   const recurring = s.planItems.filter((p) => p.kind === "recurring" && (p.doneDates ?? []).includes(date));
-  const busy = s.busy.includes("review");
+  const busy = s.busy.includes("review") || log.review.status === "generating";
 
   const byItem = new Map<string | null, typeof doneActs>();
   for (const a of doneActs) byItem.set(a.planItemId, [...(byItem.get(a.planItemId) ?? []), a]);

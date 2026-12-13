@@ -1,4 +1,4 @@
-import { load, mutate } from "./db";
+import { conflictCopies, DATA_DIR, HOST, load, mutate } from "./db";
 import { milestoneWarnings, nowHM, tick, today } from "./rules";
 import { busy, generateDraft, generateReview } from "./manager/tasks";
 import { apiKeyPresent } from "./manager/claude";
@@ -20,8 +20,14 @@ export function snapshot(): ClientState {
   if (apiKeyPresent()) {
     warnings.push("ANTHROPIC_API_KEY(또는 AUTH_TOKEN) 환경변수가 있습니다. 매니저 호출에는 넘기지 않지만, 터미널 설정에서 지워 두세요.");
   }
+  const conflicts = conflictCopies();
+  if (conflicts.length) {
+    warnings.push(`동기화 충돌 사본이 있습니다(${conflicts.join(", ")}). 두 컴퓨터에서 동시에 고친 흔적입니다. 지금 화면이 맞다면 그 파일은 지워도 됩니다.`);
+  }
   return {
     ...structuredClone(rest),
+    dataDir: DATA_DIR,
+    host: HOST,
     eventCount: events.length,
     today: today(),
     now: nowHM(),

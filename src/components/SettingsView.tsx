@@ -101,8 +101,18 @@ export default function SettingsView() {
           {importMsg && <span className="text-xs">{importMsg}</span>}
         </div>
         <p className="mt-2 text-xs text-neutral-500">
-          데이터는 프로젝트 폴더의 data/db.json 에 저장되고, 하루에 한 번 data/backups 에 백업됩니다. 변경 이벤트 {s.eventCount}개 기록됨.
+          하루에 한 번 backups 폴더에 백업됩니다. 변경 이벤트 {s.eventCount}개 기록됨.
         </p>
+        <div className="mt-2 space-y-0.5 rounded bg-neutral-50 p-2 text-xs text-neutral-600">
+          <div>
+            데이터 폴더: <code className="break-all">{s.dataDir}</code>
+          </div>
+          <div>
+            이 컴퓨터: {s.host}
+            {s.meta.lastWrite && ` · 마지막 저장: ${s.meta.lastWrite.host} ${new Date(s.meta.lastWrite.at).toLocaleString("ko-KR", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}`}
+          </div>
+          <div className="text-neutral-400">두 컴퓨터를 동기화하려면 README의 &quot;맥북과 데스크톱 동기화&quot;를 따라 데이터 폴더를 iCloud Drive로 옮기세요.</div>
+        </div>
       </Card>
     </div>
   );

@@ -158,13 +158,14 @@ function TodayDraft() {
   const log = s.logs[s.today];
   const ti = s.planItems.find((p) => p.kind === "today" && p.date === s.today);
   const pr = log?.draft.proposalId ? s.proposals.find((p) => p.id === log.draft.proposalId) : undefined;
-  const busy = s.busy.includes("draft");
+  const busy = s.busy.includes("draft") || log?.draft.status === "generating";
+  const elsewhere = log?.draft.status === "generating" && log.draft.by && log.draft.by !== s.host ? ` · ${log.draft.by}에서` : "";
 
   let body: React.ReactNode;
   if (ti?.status === "done") {
     body = <p className="text-sm text-neutral-600">✓ 확정함 ({ti.answer}). 세부 항목은 우측 섹션으로 옮겨졌습니다.</p>;
   } else if (busy) {
-    body = <Spinner label="어제 한 일과 진행 상황을 보고 초안을 만드는 중 (수십 초 걸릴 수 있음)" />;
+    body = <Spinner label={`어제 한 일과 진행 상황을 보고 초안을 만드는 중${elsewhere} (수십 초 걸릴 수 있음)`} />;
   } else if (log?.draft.status === "error") {
     body = (
       <div className="space-y-1">

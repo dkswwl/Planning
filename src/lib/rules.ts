@@ -1,5 +1,5 @@
 import { addDays, diffDays, hmGte, localYmd, md } from "./dates";
-import { iso, nowHM, today } from "./clock";
+import { iso, now, nowHM, today } from "./clock";
 import { backup, logEvent, uid } from "./db";
 import type { ActionItem, DailyLog, DB, Feedback, PlanItem, Proposal } from "./types";
 
@@ -18,6 +18,14 @@ export function todayItem(db: DB, date: string): PlanItem | undefined {
 export function tick(db: DB): { needDraft: boolean; needReview: boolean } {
   const date = today();
   const log = ensureLog(db, date);
+
+  // 다른 컴퓨터(또는 꺼진 서버)가 만들다 멈춘 초안·회고는 3분 뒤 다시 만들 수 있게 푼다
+  for (const k of ["draft", "review"] as const) {
+    const st = log[k];
+    if (st.status === "generating" && (!st.at || now().getTime() - new Date(st.at).getTime() > 3 * 60_000)) {
+      log[k] = { status: "none" };
+    }
+  }
 
   if (db.meta.lastTickDate !== date) {
     backup(date);

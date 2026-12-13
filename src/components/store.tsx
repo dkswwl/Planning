@@ -37,7 +37,12 @@ export function StoreProvider({ children, fallback }: { children: React.ReactNod
   const refresh = useCallback(async () => {
     try {
       const r = await fetch("/api/state", { cache: "no-store" });
-      setS(await r.json());
+      const j = await r.json();
+      if (!r.ok) {
+        setError(j.error ?? "상태를 읽지 못했습니다.");
+        return;
+      }
+      setS(j);
       setError(null);
     } catch {
       setError("서버에 연결할 수 없습니다. 터미널에서 앱이 실행 중인지 확인하세요.");
